@@ -22,27 +22,6 @@
 \setlist[itemize]{leftmargin=*, itemsep=2.5pt, topsep=2pt}
 \setlist[enumerate]{leftmargin=*, itemsep=2.5pt, topsep=2pt}
 
-% Force the References section heading to be flush left
-\makeatletter
-\def\thebibliography#1{%
-  \par\vspace{2ex}%
-  \noindent{\normalfont\normalsize\scshape References}\par\vspace{0.8ex}%
-  \@mkboth{\MakeUppercase\refname}{\MakeUppercase\refname}%
-  \list{\@biblabel{\@arabic\c@enumiv}}%
-       {\settowidth\labelwidth{\@biblabel{#1}}%
-        \leftmargin\labelwidth
-        \advance\leftmargin\labelsep
-        \@openbib@code
-        \usecounter{enumiv}%
-        \let\p@enumiv\@empty
-        \renewcommand\theenumiv{\@arabic\c@enumiv}}%
-  \sloppy
-  \clubpenalty4000
-  \@clubpenalty \clubpenalty
-  \widowpenalty4000%
-  \sfcode`\.\@m}
-\makeatother
-
 \begin{document}
 
 \title{Supply Chain Sequence Mining in Honey Traceability: A White-Box Discovery Framework for Mitigating Downstream Quality Failure}
@@ -343,7 +322,9 @@ In this paper, we presented a white-box sequential pattern mining framework to r
 
 Future work will focus on integrating edge-deployed smart sensor telemetry (temperature and relative humidity loggers) directly into the PrefixSpan projection matrix to dynamically parameterize spatial-temporal transitions on consortium blockchain networks.
 
+\renewcommand{\refname}{\protect\raggedright References}
 \begin{thebibliography}{00}
+\interlinepenalty=10000
 \bibitem{b1} M. A. A. Bechtsis, N. Tsolakis, D. Vlachos, and E. Iakovou, ``Sustainable supply chain management in the digitalisation era: The impact of Automated Guided Vehicles,'' \textit{J. Clean. Prod.}, vol. 142, pp. 3977--3988, 2017.
 \bibitem{b2} F. J. Morales, ``Hydroxymethylfurfural (HMF) in food: A review of analytical methods, formation, and occurrence,'' \textit{Food Addit. Contam.}, vol. 25, no. 8, pp. 917--927, 2008.
 \bibitem{b3} F. Casino, T. K. Dasaklis, and C. Patsakis, ``A systematic literature review of blockchain-based applications: Current status, classification and open issues,'' \textit{Telematics Inform.}, vol. 36, pp. 55--81, 2019.
