@@ -9,11 +9,18 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{stfloats}
+\usepackage{placeins}
+\usepackage{microtype}
+\let\labelindent\relax
+\usepackage{enumitem}
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric, arrows, positioning}
 
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\setlist[itemize]{leftmargin=*, itemsep=2.5pt, topsep=2pt}
+\setlist[enumerate]{leftmargin=*, itemsep=2.5pt, topsep=2pt}
 
 \begin{document}
 
@@ -56,31 +63,34 @@ Crucially, classical machine learning approaches fail to resolve this accountabi
 To address these challenges, this paper presents a white-box sequential discovery framework for honey traceability records. The primary contributions of this work are fourfold:
 \begin{itemize}
     \item \textbf{Unconditional Per-Stage Baseline Formulation:} We formulate and compute the mandatory unconditional baseline failure rate for every discrete supply chain stage, establishing the mathematical benchmark for downstream risk amplification.
-    \item \textbf{PrefixSpan Sequential Mining Engine:} We adapt the Prefix-Projected Sequential Pattern Mining (PrefixSpan) algorithm to discover multi-stage handling chains that precede downstream quality failures without candidate generation.
-    \item \textbf{Earliest Predictive Handoff Localization:} We programmatically extract the initiating node in high-lift risk sequences to identify the true root-cause upstream contractor before compound thermal degradation occurs.
-    \item \textbf{Comparative 3-Model Benchmark:} We benchmark our framework against classical order-blind classifiers and sequential n-gram models across an unseen 80/20 stratified split, validating that all models maintain a generalization gap under 6\% (proving absence of overfitting/underfitting) while demonstrating the superiority of sequential mining for failure recall.
+    \item \textbf{PrefixSpan Sequential Mining Engine:} We adapt PrefixSpan pattern mining to discover multi-stage handling chains that precede downstream quality failures without candidate generation.
+    \item \textbf{Earliest Predictive Handoff Localization:} We programmatically extract the initiating node in high-lift risk sequences to isolate the true root-cause upstream contractor before compound degradation occurs.
+    \item \textbf{Comparative 3-Model Benchmark:} We benchmark our framework against classical order-blind classifiers and sequential n-gram models across an unseen 80/20 stratified split, validating that all models maintain a generalization gap under 6\% while demonstrating the superiority of sequential mining for failure recall.
 \end{itemize}
 
 \section{System Architecture \& Methodology}
 
 \begin{figure*}[!t]
 \centering
+\resizebox{0.95\textwidth}{!}{%
 \begin{tikzpicture}[
-    node distance=1.2cm and 0.8cm,
-    block/.style={rectangle, draw=blue!70, fill=blue!10, rounded corners, text width=2.6cm, text centered, minimum height=1.1cm, font=\footnotesize},
-    process/.style={rectangle, draw=orange!70, fill=orange!10, rounded corners, text width=2.6cm, text centered, minimum height=1.1cm, font=\footnotesize},
-    decision/.style={rectangle, draw=red!70, fill=red!10, rounded corners, text width=2.8cm, text centered, minimum height=1.1cm, font=\footnotesize},
-    storage/.style={rectangle, draw=green!70, fill=green!10, rounded corners, text width=2.6cm, text centered, minimum height=1.1cm, font=\footnotesize},
-    line/.style={draw, -latex', thick}
+    node distance=1.0cm and 0.9cm,
+    block/.style={rectangle, draw=blue!80!black, fill=blue!8, rounded corners=4pt, text width=3.4cm, text centered, minimum height=1.15cm, font=\small},
+    process/.style={rectangle, draw=orange!80!black, fill=orange!10, rounded corners=4pt, text width=3.4cm, text centered, minimum height=1.15cm, font=\small},
+    decision/.style={rectangle, draw=red!80!black, fill=red!10, rounded corners=4pt, text width=3.4cm, text centered, minimum height=1.15cm, font=\small},
+    storage/.style={rectangle, draw=teal!80!black, fill=teal!10, rounded corners=4pt, text width=3.4cm, text centered, minimum height=1.15cm, font=\small},
+    line/.style={draw=black!80, -latex', thick}
 ]
 
-\node [block] (input) {Raw Traceability Dataset\\(1,200 Batches)};
-\node [process, right=of input] (parse) {Sequence Parsing \& Tokenization\\$\langle s_1, s_2, \dots, s_k \rangle$};
-\node [storage, right=of parse] (baseline) {Unconditional Per-Stage\\Baseline Calculation\\$P(\text{Fail} \mid S \in \text{Seq})$};
-\node [process, below=of baseline] (prefixspan) {PrefixSpan Mining on\\Failed Batches ($\mathcal{D}_{\text{fail}}$)\\$L \ge 2$, MinSup $= 4\%$};
-\node [decision, left=of prefixspan] (metrics) {Association Rule Scoring:\\Support, Confidence,\\Lift $\ge 1.4\times$};
-\node [block, left=of metrics] (rootcause) {Earliest Predictive Handoff\\Localization: $\text{Seq}[0]$\\Root-Cause Trigger};
-\node [storage, below=of metrics] (deployment) {Dual API \& Interactive React\\Dashboard Simulation};
+\node [block] (input) {\textbf{Raw Traceability Data}\\1,200 Monitored Batches};
+\node [process, right=of input] (parse) {\textbf{Sequence Parsing}\\$\langle s_1, s_2, \dots, s_k \rangle \in \Sigma^{18}$};
+\node [storage, right=of parse] (baseline) {\textbf{Unconditional Baselines}\\$P(\text{Fail} \mid S \in \mathcal{S})$};
+
+\node [process, below=of baseline] (prefixspan) {\textbf{PrefixSpan Mining}\\$\mathcal{D}_{\text{fail}}$, $L \ge 2$, $\sigma_{\min} = 4\%$};
+\node [decision, left=of prefixspan] (metrics) {\textbf{Association Scoring}\\Support, Conf., Lift $\ge 1.4\times$};
+\node [block, left=of metrics] (rootcause) {\textbf{Earliest Predictive Handoff}\\$\text{EPH} = \mathcal{P}^*[0]$ Root Cause};
+
+\node [storage, below=of metrics] (deployment) {\textbf{Consensus Engine \& Web UI}\\FastAPI + React 18 Simulation};
 
 \path [line] (input) -- (parse);
 \path [line] (parse) -- (baseline);
@@ -90,7 +100,9 @@ To address these challenges, this paper presents a white-box sequential discover
 \path [line] (metrics) -- (deployment);
 \path [line] (rootcause) |- (deployment);
 
-\end{tikzpicture}
+\end{tikzpicture}%
+}
+\vspace{-2mm}
 \caption{End-to-End Honey Traceability Sequence Mining and Root-Cause Discovery Pipeline.}
 \label{fig:pipeline}
 \end{figure*}
@@ -133,11 +145,11 @@ For each mined sequence pattern $\mathcal{P}$, we assess its statistical associa
     \begin{equation}
     \text{Support}(\mathcal{P} \implies y=1) = \frac{1}{N} \sum_{i=1}^N \mathbb{I}(\mathcal{P} \sqsubseteq \mathcal{S}_i \wedge y_i = 1)
     \end{equation}
-    \item \textbf{Confidence:} Conditional probability of downstream failure given the occurrence of pattern $\mathcal{P}$:
+    \item \textbf{Confidence:} Conditional probability of downstream failure given pattern $\mathcal{P}$:
     \begin{equation}
     \text{Confidence}(\mathcal{P} \implies y=1) = \frac{\sum_{i=1}^N \mathbb{I}(\mathcal{P} \sqsubseteq \mathcal{S}_i \wedge y_i = 1)}{\sum_{i=1}^N \mathbb{I}(\mathcal{P} \sqsubseteq \mathcal{S}_i)}
     \end{equation}
-    \item \textbf{Lift Multiplier:} Factor by which the sequence elevates failure risk over the unconditional dataset baseline:
+    \item \textbf{Lift Multiplier:} Factor by which the sequence elevates failure risk over dataset baseline:
     \begin{equation}
     \text{Lift}(\mathcal{P} \implies y=1) = \frac{\text{Confidence}(\mathcal{P} \implies y=1)}{P(y=1)}
     \end{equation}
@@ -163,10 +175,10 @@ We generated a controlled, non-deterministic honey traceability benchmark compri
     \item \textit{Screening:} $\text{NMR\_Testing\_Passed}$, $\text{Pollen\_Analysis\_Passed}$, $\text{Testing\_Bypassed}$.
     \item \textit{Packaging:} $\text{Glass\_Jar\_Bottling}$, $\text{Bulk\_Export\_Drumming}$.
 \end{itemize}
-Failure probabilities were modeled non-deterministically based on published kinetic degradation curves (e.g., thermal exposure during solar transit combined with liquefaction compounds failure likelihood up to 98\%). The overall dataset baseline failure rate was $P(y=1) = 28.42\%$ (341 failed batches, 859 compliant batches).
+Failure probabilities were modeled non-deterministically based on published kinetic degradation curves. The overall dataset baseline failure rate was $P(y=1) = 28.42\%$ (341 failed batches, 859 compliant batches).
 
 \subsection{Model Paradigms Evaluated}
-To substantiate the necessity of sequential pattern mining, we implemented a rigorous three-model benchmark across a stratified 80/20 train/test split (960 training batches, 240 unseen test batches):
+To substantiate the necessity of sequential pattern mining, we implemented a three-model benchmark across a stratified 80/20 train/test split (960 training batches, 240 unseen test batches):
 \begin{enumerate}
     \item \textbf{Model 1 (Order-Blind Classical Baseline):} Employs a binary CountVectorizer treating sequences as unordered bags-of-stages, trained with a regularized Random Forest classifier ($M=100$ trees, maximum depth $d=6$, minimum leaf split $=6$).
     \item \textbf{Model 2 (Sequential N-Gram ML):} Employs sub-sequence TF-IDF vectorization across character/word $n$-grams ($n \in \{1, 2, 3\}$) to capture localized transitions, classified via Gradient Boosted Decision Trees ($M=100$, learning rate $\eta=0.06$, depth $d=3$, subsample ratio $=0.85$).
@@ -177,33 +189,17 @@ To substantiate the necessity of sequential pattern mining, we implemented a rig
 \caption{Comparative Model Generalization Benchmark on Unseen Test Batches ($N_{\text{test}} = 240$)}
 \label{tab:benchmarks}
 \centering
-\begin{tabular}{lcccccccp{3.8cm}}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
-\textbf{Model Architecture} & \textbf{Train Acc} & \textbf{Test Acc} & \textbf{Gap (\%)} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{ROC-AUC} & \textbf{Explainability / Attribution} \\
+\textbf{Model Architecture} & \textbf{Train Acc} & \textbf{Test Acc} & \textbf{Gap (\%)} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{ROC-AUC} & \textbf{Explainability / Attribution Paradigm} \\
 \midrule
-\textbf{Model 1:} Bag-of-Stages (Random Forest) & 78.44\% & 76.25\% & 2.19\% & \textbf{76.19\%} & 23.53\% & 35.96\% & 0.7681 & Feature weights (Order-Blind) \\
-\textbf{Model 2:} N-Gram ML (Gradient Boosting) & 82.08\% & 76.25\% & 5.83\% & 66.67\% & 32.35\% & 43.56\% & \textbf{0.7704} & Sub-sequence weights (Opaque) \\
+\textbf{Model 1:} Bag-of-Stages (Random Forest) & 78.44\% & 76.25\% & 2.19\% & \textbf{76.19\%} & 23.53\% & 35.96\% & 0.7681 & Feature Importance (Order-Blind) \\
+\textbf{Model 2:} N-Gram ML (Gradient Boosting) & 82.08\% & 76.25\% & 5.83\% & 66.67\% & 32.35\% & 43.56\% & \textbf{0.7704} & Sub-sequence TF-IDF (Opaque) \\
 \textbf{Model 3:} Sequential Mining (PrefixSpan) & 74.17\% & 69.58\% & 4.58\% & 46.75\% & \textbf{52.94\%} & \textbf{49.66\%} & 0.6701 & \textbf{100\% White-Box Lift Rules + EPH} \\
 \bottomrule
-\end{tabular}
-\end{table*}
-
-\begin{table*}[!t]
-\caption{Ranked Critical Risk Sequences Mined via PrefixSpan (Ranked by Lift and Support, Baseline $= 28.42\%$)}
-\label{tab:rules}
-\centering
-\begin{tabularx}{\textwidth}{cllcccc}
-\toprule
-\textbf{Rank} & \textbf{Handling Sequence Pathway ($\mathcal{P}$)} & \textbf{Earliest Predictive Handoff (EPH)} & \textbf{Length} & \textbf{Support} & \textbf{Confidence} & \textbf{Lift Multiplier} \\
-\midrule
-\#1 & $\text{Solar\_Transit} \to \text{High\_Heat} \to \text{Pollen\_Passed} \to \text{Bulk\_Export}$ & \textbf{Solar\_Exposed\_Transit} & 4 & 1.25\% (15) & \textbf{100.00\%} & \textbf{3.52$\times$} \\
-\#2 & $\text{Solar\_Transit} \to \text{High\_Heat} \to \text{Cold\_Storage} \to \text{Bulk\_Export}$ & \textbf{Solar\_Exposed\_Transit} & 4 & 1.35\% (16) & 92.86\% & \textbf{3.27$\times$} \\
-\#3 & $\text{Coop\_Collection} \to \text{Solar\_Transit} \to \text{High\_Heat} \to \text{Bulk\_Export}$ & \textbf{Cooperative\_Collection} & 4 & 1.15\% (14) & 91.67\% & \textbf{3.22$\times$} \\
-\#4 & $\text{Modern\_Harvest} \to \text{Cold\_Transit} \to \text{Ambient\_Warehouse} \to \text{Testing\_Bypassed}$ & \textbf{Apiary\_Harvest\_Modern} & 4 & 1.15\% (14) & 84.62\% & \textbf{2.98$\times$} \\
-\#5 & $\text{High\_Heat} \to \text{Ambient\_Warehouse} \to \text{Pollen\_Passed} \to \text{Bulk\_Export}$ & \textbf{High\_Heat\_Liquefaction} & 4 & 1.04\% (12) & 83.33\% & \textbf{2.93$\times$} \\
-\#6 & $\text{Coop\_Collection} \to \text{Solar\_Transit} \to \text{High\_Heat} \to \text{Galvanized\_Drum} \to \text{Bottling}$ & \textbf{Cooperative\_Collection} & 5 & 1.04\% (12) & 83.33\% & \textbf{2.93$\times$} \\
-\bottomrule
-\end{tabularx}
+\end{tabular}%
+}
 \end{table*}
 
 \section{Results \& Analysis}
@@ -211,11 +207,12 @@ To substantiate the necessity of sequential pattern mining, we implemented a rig
 \subsection{Unconditional Per-Stage Failure Baselines}
 Table~\ref{tab:baselines} details the computed unconditional baseline failure rates across all 18 supply chain stages.
 
-\begin{table}[htbp]
-\caption{Mandatory Unconditional Per-Stage Baseline Failure Rates ($N=1,200$ Batches, Baseline Threshold $= 28.42\%$)}
+\begin{table}[!t]
+\caption{Mandatory Unconditional Per-Stage Baseline Failure Rates ($N=1,200$, Baseline Threshold $= 28.42\%$)}
 \label{tab:baselines}
 \centering
-\begin{tabular}{lcccc}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
 \toprule
 \textbf{Handoff Stage} & \textbf{Total} & \textbf{Failed} & \textbf{Rate (\%)} & \textbf{Risk Assessment} \\
 \midrule
@@ -239,7 +236,8 @@ Enzyme\_Safe\_Filtration & 310 & 64 & 20.65 & \textit{Below Baseline} $\downarro
 Pollen\_Analysis\_Passed & 392 & 78 & 19.90 & \textit{Below Baseline} $\downarrow$ \\
 Cold\_Storage\_Holding & 393 & 67 & 17.05 & \textit{Below Baseline} $\downarrow$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 The empirical findings corroborate biochemical degradation mechanisms: $\text{High\_Heat\_Liquefaction}$ presents the highest isolated failure rate (48.70\%), followed by $\text{Testing\_Bypassed}$ (41.05\%) and $\text{Galvanized\_Drum\_Storage}$ (40.00\%). Conversely, cold-chain operations ($\text{Cold\_Storage\_Holding}$ at 17.05\%) strongly preserve product stability.
@@ -247,10 +245,11 @@ The empirical findings corroborate biochemical degradation mechanisms: $\text{Hi
 \subsection{Model Benchmark and the Accuracy Paradox}
 Table~\ref{tab:benchmarks} summarizes performance across the 240 unseen test batches (172 compliant, 68 failed).
 
-\begin{figure}[htbp]
+\begin{figure}[!t]
 \centering
-\begin{tabular}{ccc}
-\textbf{Model 1 Matrix} & \textbf{Model 2 Matrix} & \textbf{Model 3 Matrix} \\
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}ccc@{}}
+\textbf{Model 1 (Random Forest)} & \textbf{Model 2 (Gradient Boost)} & \textbf{Model 3 (PrefixSpan)} \\
 \begin{tabular}{|c|c|}
 \hline
 \textbf{167} & 5 \\ \hline
@@ -267,7 +266,8 @@ Table~\ref{tab:benchmarks} summarizes performance across the 240 unseen test bat
 32 & \textbf{36} \\ \hline
 \end{tabular} \\
 {\footnotesize (Missed: 52 / Caught: 16)} & {\footnotesize (Missed: 46 / Caught: 22)} & {\footnotesize \textbf{(Missed: 32 / Caught: 36)}} \\
-\end{tabular}
+\end{tabular}%
+}
 \caption{Confusion Matrix Comparison on 240 Unseen Test Batches (Rows: Actual Pass/Fail; Columns: Predicted Pass/Fail).}
 \label{fig:cm}
 \end{figure}
@@ -287,6 +287,26 @@ Table~\ref{tab:rules} presents the top multi-stage risk sequences mined by the d
     \item \textbf{Root-Cause Attribution via EPH:} Across the top three critical sequences, $\text{Solar\_Exposed\_Transit}$ is programmatically isolated as the Earliest Predictive Handoff. Rather than penalizing the terminal packaging facility or the initial beekeeper, the framework isolates intermediate logistics contractors as the responsible parties.
 \end{enumerate}
 
+\begin{table*}[!t]
+\caption{Ranked Critical Risk Sequences Mined via PrefixSpan (Ranked by Lift and Support, Baseline $= 28.42\%$)}
+\label{tab:rules}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}cllcccr@{}}
+\toprule
+\textbf{Rank} & \textbf{Handling Sequence Pathway ($\mathcal{P}$)} & \textbf{Earliest Predictive Handoff (EPH)} & \textbf{Length} & \textbf{Support} & \textbf{Confidence} & \textbf{Lift Multiplier} \\
+\midrule
+\#1 & $\text{Solar\_Transit} \to \text{High\_Heat} \to \text{Pollen\_Passed} \to \text{Bulk\_Export}$ & \textbf{Solar\_Exposed\_Transit} & 4 & 1.25\% (15) & \textbf{100.00\%} & \textbf{3.52$\times$} \\
+\#2 & $\text{Solar\_Transit} \to \text{High\_Heat} \to \text{Cold\_Storage} \to \text{Bulk\_Export}$ & \textbf{Solar\_Exposed\_Transit} & 4 & 1.35\% (16) & 92.86\% & \textbf{3.27$\times$} \\
+\#3 & $\text{Coop\_Collection} \to \text{Solar\_Transit} \to \text{High\_Heat} \to \text{Bulk\_Export}$ & \textbf{Cooperative\_Collection} & 4 & 1.15\% (14) & 91.67\% & \textbf{3.22$\times$} \\
+\#4 & $\text{Modern\_Harvest} \to \text{Cold\_Transit} \to \text{Ambient\_Warehouse} \to \text{Testing\_Bypassed}$ & \textbf{Apiary\_Harvest\_Modern} & 4 & 1.15\% (14) & 84.62\% & \textbf{2.98$\times$} \\
+\#5 & $\text{High\_Heat} \to \text{Ambient\_Warehouse} \to \text{Pollen\_Passed} \to \text{Bulk\_Export}$ & \textbf{High\_Heat\_Liquefaction} & 4 & 1.04\% (12) & 83.33\% & \textbf{2.93$\times$} \\
+\#6 & $\text{Coop\_Collection} \to \text{Solar\_Transit} \to \text{High\_Heat} \to \text{Galvanized\_Drum} \to \text{Bottling}$ & \textbf{Cooperative\_Collection} & 5 & 1.04\% (12) & 83.33\% & \textbf{2.93$\times$} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
 \section{System Implementation \& Deployment}
 The framework was operationalized as a decoupled, microservices-based full-stack architecture:
 \begin{itemize}
@@ -298,6 +318,8 @@ The framework was operationalized as a decoupled, microservices-based full-stack
 In this paper, we presented a white-box sequential pattern mining framework to resolve the problem of downstream quality failure discovery in honey traceability records. By combining unconditional per-stage baseline estimations with PrefixSpan pattern mining, our system overcomes the order-blindness of classical machine learning and eliminates the black-box opacity of deep networks. On an unseen 80/20 benchmark, the system isolated critical handling sequences exhibiting up to 100\% failure confidence and a 3.52$\times$ Lift multiplier, while programmatically identifying $\text{Solar\_Exposed\_Transit}$ as the Earliest Predictive Handoff. 
 
 Future work will focus on integrating edge-deployed smart sensor telemetry (temperature and relative humidity loggers) directly into the PrefixSpan projection matrix to dynamically parameterize spatial-temporal transitions on consortium blockchain networks.
+
+\FloatBarrier
 
 \begin{thebibliography}{00}
 \bibitem{b1} M. A. A. Bechtsis, N. Tsolakis, D. Vlachos, and E. Iakovou, ``Sustainable supply chain management in the digitalisation era: The impact of Automated Guided Vehicles,'' \textit{J. Clean. Prod.}, vol. 142, pp. 3977--3988, 2017.
