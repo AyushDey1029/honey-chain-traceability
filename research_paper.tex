@@ -22,6 +22,27 @@
 \setlist[itemize]{leftmargin=*, itemsep=2.5pt, topsep=2pt}
 \setlist[enumerate]{leftmargin=*, itemsep=2.5pt, topsep=2pt}
 
+% Force the References section heading to be flush left
+\makeatletter
+\def\thebibliography#1{%
+  \par\vspace{2ex}%
+  \noindent{\normalfont\normalsize\scshape References}\par\vspace{0.8ex}%
+  \@mkboth{\MakeUppercase\refname}{\MakeUppercase\refname}%
+  \list{\@biblabel{\@arabic\c@enumiv}}%
+       {\settowidth\labelwidth{\@biblabel{#1}}%
+        \leftmargin\labelwidth
+        \advance\leftmargin\labelsep
+        \@openbib@code
+        \usecounter{enumiv}%
+        \let\p@enumiv\@empty
+        \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+  \sloppy
+  \clubpenalty4000
+  \@clubpenalty \clubpenalty
+  \widowpenalty4000%
+  \sfcode`\.\@m}
+\makeatother
+
 \begin{document}
 
 \title{Supply Chain Sequence Mining in Honey Traceability: A White-Box Discovery Framework for Mitigating Downstream Quality Failure}
@@ -163,7 +184,7 @@ To enable upstream accountability, the framework isolates the initiating root-ca
 \end{equation}
 By targeting $\text{EPH}$, regulatory interventions can be deployed at the earliest custody handoff before irreversible downstream chemical degradation occurs.
 
-% Table I is defined here (on Page 2) so that LaTeX outputs it at the top of Page 3 across both columns
+% Declared on Page 2 so LaTeX places it at the top of Page 3 across both columns
 \begin{table*}[!t]
 \caption{Comparative Model Generalization Benchmark on Unseen Test Batches ($N_{\text{test}} = 240$)}
 \label{tab:benchmarks}
@@ -203,7 +224,7 @@ To substantiate the necessity of sequential pattern mining, we implemented a thr
     \item \textbf{Model 3 (White-Box PrefixSpan Discovery Engine):} Recursively mines sequence patterns with length $L \in [2, 5]$, minimum support ratio $\sigma=0.04$, and evaluates rules with Lift $\ge 1.8\times$ and confidence $\ge 0.55$.
 \end{enumerate}
 
-% Table III is defined here (on Page 3) so that LaTeX outputs it at the top of Page 4 across both columns
+% Declared on Page 3 so LaTeX places it at the top of Page 4 across both columns
 \begin{table*}[!t]
 \caption{Ranked Critical Risk Sequences Mined via PrefixSpan (Ranked by Lift and Support, Baseline $= 28.42\%$)}
 \label{tab:rules}
