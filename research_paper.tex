@@ -9,7 +9,7 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{stfloats}
-\usepackage{placeins}
+\usepackage{balance}
 \usepackage{microtype}
 \let\labelindent\relax
 \usepackage{enumitem}
@@ -163,6 +163,24 @@ To enable upstream accountability, the framework isolates the initiating root-ca
 \end{equation}
 By targeting $\text{EPH}$, regulatory interventions can be deployed at the earliest custody handoff before irreversible downstream chemical degradation occurs.
 
+% Table I is defined here (on Page 2) so that LaTeX outputs it at the top of Page 3 across both columns
+\begin{table*}[!t]
+\caption{Comparative Model Generalization Benchmark on Unseen Test Batches ($N_{\text{test}} = 240$)}
+\label{tab:benchmarks}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Model Architecture} & \textbf{Train Acc} & \textbf{Test Acc} & \textbf{Gap (\%)} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{ROC-AUC} & \textbf{Explainability / Attribution Paradigm} \\
+\midrule
+\textbf{Model 1:} Bag-of-Stages (Random Forest) & 78.44\% & 76.25\% & 2.19\% & \textbf{76.19\%} & 23.53\% & 35.96\% & 0.7681 & Feature Importance (Order-Blind) \\
+\textbf{Model 2:} N-Gram ML (Gradient Boosting) & 82.08\% & 76.25\% & 5.83\% & 66.67\% & 32.35\% & 43.56\% & \textbf{0.7704} & Sub-sequence TF-IDF (Opaque) \\
+\textbf{Model 3:} Sequential Mining (PrefixSpan) & 74.17\% & 69.58\% & 4.58\% & 46.75\% & \textbf{52.94\%} & \textbf{49.66\%} & 0.6701 & \textbf{100\% White-Box Lift Rules + EPH} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
 \section{Experimental Setup \& Benchmarking}
 
 \subsection{Dataset Formulation}
@@ -185,18 +203,22 @@ To substantiate the necessity of sequential pattern mining, we implemented a thr
     \item \textbf{Model 3 (White-Box PrefixSpan Discovery Engine):} Recursively mines sequence patterns with length $L \in [2, 5]$, minimum support ratio $\sigma=0.04$, and evaluates rules with Lift $\ge 1.8\times$ and confidence $\ge 0.55$.
 \end{enumerate}
 
+% Table III is defined here (on Page 3) so that LaTeX outputs it at the top of Page 4 across both columns
 \begin{table*}[!t]
-\caption{Comparative Model Generalization Benchmark on Unseen Test Batches ($N_{\text{test}} = 240$)}
-\label{tab:benchmarks}
+\caption{Ranked Critical Risk Sequences Mined via PrefixSpan (Ranked by Lift and Support, Baseline $= 28.42\%$)}
+\label{tab:rules}
 \centering
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lcccccccc@{}}
+\begin{tabular}{@{}cllcccr@{}}
 \toprule
-\textbf{Model Architecture} & \textbf{Train Acc} & \textbf{Test Acc} & \textbf{Gap (\%)} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{ROC-AUC} & \textbf{Explainability / Attribution Paradigm} \\
+\textbf{Rank} & \textbf{Handling Sequence Pathway ($\mathcal{P}$)} & \textbf{Earliest Predictive Handoff (EPH)} & \textbf{Length} & \textbf{Support} & \textbf{Confidence} & \textbf{Lift Multiplier} \\
 \midrule
-\textbf{Model 1:} Bag-of-Stages (Random Forest) & 78.44\% & 76.25\% & 2.19\% & \textbf{76.19\%} & 23.53\% & 35.96\% & 0.7681 & Feature Importance (Order-Blind) \\
-\textbf{Model 2:} N-Gram ML (Gradient Boosting) & 82.08\% & 76.25\% & 5.83\% & 66.67\% & 32.35\% & 43.56\% & \textbf{0.7704} & Sub-sequence TF-IDF (Opaque) \\
-\textbf{Model 3:} Sequential Mining (PrefixSpan) & 74.17\% & 69.58\% & 4.58\% & 46.75\% & \textbf{52.94\%} & \textbf{49.66\%} & 0.6701 & \textbf{100\% White-Box Lift Rules + EPH} \\
+\#1 & $\text{Solar\_Transit} \to \text{High\_Heat} \to \text{Pollen\_Passed} \to \text{Bulk\_Export}$ & \textbf{Solar\_Exposed\_Transit} & 4 & 1.25\% (15) & \textbf{100.00\%} & \textbf{3.52$\times$} \\
+\#2 & $\text{Solar\_Transit} \to \text{High\_Heat} \to \text{Cold\_Storage} \to \text{Bulk\_Export}$ & \textbf{Solar\_Exposed\_Transit} & 4 & 1.35\% (16) & 92.86\% & \textbf{3.27$\times$} \\
+\#3 & $\text{Coop\_Collection} \to \text{Solar\_Transit} \to \text{High\_Heat} \to \text{Bulk\_Export}$ & \textbf{Cooperative\_Collection} & 4 & 1.15\% (14) & 91.67\% & \textbf{3.22$\times$} \\
+\#4 & $\text{Modern\_Harvest} \to \text{Cold\_Transit} \to \text{Ambient\_Warehouse} \to \text{Testing\_Bypassed}$ & \textbf{Apiary\_Harvest\_Modern} & 4 & 1.15\% (14) & 84.62\% & \textbf{2.98$\times$} \\
+\#5 & $\text{High\_Heat} \to \text{Ambient\_Warehouse} \to \text{Pollen\_Passed} \to \text{Bulk\_Export}$ & \textbf{High\_Heat\_Liquefaction} & 4 & 1.04\% (12) & 83.33\% & \textbf{2.93$\times$} \\
+\#6 & $\text{Coop\_Collection} \to \text{Solar\_Transit} \to \text{High\_Heat} \to \text{Galvanized\_Drum} \to \text{Bottling}$ & \textbf{Cooperative\_Collection} & 5 & 1.04\% (12) & 83.33\% & \textbf{2.93$\times$} \\
 \bottomrule
 \end{tabular}%
 }
@@ -287,27 +309,8 @@ Table~\ref{tab:rules} presents the top multi-stage risk sequences mined by the d
     \item \textbf{Root-Cause Attribution via EPH:} Across the top three critical sequences, $\text{Solar\_Exposed\_Transit}$ is programmatically isolated as the Earliest Predictive Handoff. Rather than penalizing the terminal packaging facility or the initial beekeeper, the framework isolates intermediate logistics contractors as the responsible parties.
 \end{enumerate}
 
-\begin{table*}[!t]
-\caption{Ranked Critical Risk Sequences Mined via PrefixSpan (Ranked by Lift and Support, Baseline $= 28.42\%$)}
-\label{tab:rules}
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}cllcccr@{}}
-\toprule
-\textbf{Rank} & \textbf{Handling Sequence Pathway ($\mathcal{P}$)} & \textbf{Earliest Predictive Handoff (EPH)} & \textbf{Length} & \textbf{Support} & \textbf{Confidence} & \textbf{Lift Multiplier} \\
-\midrule
-\#1 & $\text{Solar\_Transit} \to \text{High\_Heat} \to \text{Pollen\_Passed} \to \text{Bulk\_Export}$ & \textbf{Solar\_Exposed\_Transit} & 4 & 1.25\% (15) & \textbf{100.00\%} & \textbf{3.52$\times$} \\
-\#2 & $\text{Solar\_Transit} \to \text{High\_Heat} \to \text{Cold\_Storage} \to \text{Bulk\_Export}$ & \textbf{Solar\_Exposed\_Transit} & 4 & 1.35\% (16) & 92.86\% & \textbf{3.27$\times$} \\
-\#3 & $\text{Coop\_Collection} \to \text{Solar\_Transit} \to \text{High\_Heat} \to \text{Bulk\_Export}$ & \textbf{Cooperative\_Collection} & 4 & 1.15\% (14) & 91.67\% & \textbf{3.22$\times$} \\
-\#4 & $\text{Modern\_Harvest} \to \text{Cold\_Transit} \to \text{Ambient\_Warehouse} \to \text{Testing\_Bypassed}$ & \textbf{Apiary\_Harvest\_Modern} & 4 & 1.15\% (14) & 84.62\% & \textbf{2.98$\times$} \\
-\#5 & $\text{High\_Heat} \to \text{Ambient\_Warehouse} \to \text{Pollen\_Passed} \to \text{Bulk\_Export}$ & \textbf{High\_Heat\_Liquefaction} & 4 & 1.04\% (12) & 83.33\% & \textbf{2.93$\times$} \\
-\#6 & $\text{Coop\_Collection} \to \text{Solar\_Transit} \to \text{High\_Heat} \to \text{Galvanized\_Drum} \to \text{Bottling}$ & \textbf{Cooperative\_Collection} & 5 & 1.04\% (12) & 83.33\% & \textbf{2.93$\times$} \\
-\bottomrule
-\end{tabular}%
-}
-\end{table*}
-
 \section{System Implementation \& Deployment}
+\balance
 The framework was operationalized as a decoupled, microservices-based full-stack architecture:
 \begin{itemize}
     \item \textbf{Backend REST Engine:} Built using FastAPI and Scikit-learn, the backend provides endpoints for real-time multi-model sequence inference (`/api/predict`), baseline queries (`/api/baselines`), and rule querying (`/api/mined-rules`). Average inference latency is under 18\,ms per batch.
@@ -318,8 +321,6 @@ The framework was operationalized as a decoupled, microservices-based full-stack
 In this paper, we presented a white-box sequential pattern mining framework to resolve the problem of downstream quality failure discovery in honey traceability records. By combining unconditional per-stage baseline estimations with PrefixSpan pattern mining, our system overcomes the order-blindness of classical machine learning and eliminates the black-box opacity of deep networks. On an unseen 80/20 benchmark, the system isolated critical handling sequences exhibiting up to 100\% failure confidence and a 3.52$\times$ Lift multiplier, while programmatically identifying $\text{Solar\_Exposed\_Transit}$ as the Earliest Predictive Handoff. 
 
 Future work will focus on integrating edge-deployed smart sensor telemetry (temperature and relative humidity loggers) directly into the PrefixSpan projection matrix to dynamically parameterize spatial-temporal transitions on consortium blockchain networks.
-
-\FloatBarrier
 
 \begin{thebibliography}{00}
 \bibitem{b1} M. A. A. Bechtsis, N. Tsolakis, D. Vlachos, and E. Iakovou, ``Sustainable supply chain management in the digitalisation era: The impact of Automated Guided Vehicles,'' \textit{J. Clean. Prod.}, vol. 142, pp. 3977--3988, 2017.
