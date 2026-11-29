@@ -8,6 +8,7 @@
 \usepackage{xcolor}
 \usepackage{booktabs}
 \usepackage{tabularx}
+\usepackage{stfloats}
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric, arrows, positioning}
 
@@ -62,7 +63,7 @@ To address these challenges, this paper presents a white-box sequential discover
 
 \section{System Architecture \& Methodology}
 
-\begin{figure*}[htbp]
+\begin{figure*}[!t]
 \centering
 \begin{tikzpicture}[
     node distance=1.2cm and 0.8cm,
@@ -172,6 +173,39 @@ To substantiate the necessity of sequential pattern mining, we implemented a rig
     \item \textbf{Model 3 (White-Box PrefixSpan Discovery Engine):} Recursively mines sequence patterns with length $L \in [2, 5]$, minimum support ratio $\sigma=0.04$, and evaluates rules with Lift $\ge 1.8\times$ and confidence $\ge 0.55$.
 \end{enumerate}
 
+\begin{table*}[!t]
+\caption{Comparative Model Generalization Benchmark on Unseen Test Batches ($N_{\text{test}} = 240$)}
+\label{tab:benchmarks}
+\centering
+\begin{tabular}{lcccccccp{3.8cm}}
+\toprule
+\textbf{Model Architecture} & \textbf{Train Acc} & \textbf{Test Acc} & \textbf{Gap (\%)} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{ROC-AUC} & \textbf{Explainability / Attribution} \\
+\midrule
+\textbf{Model 1:} Bag-of-Stages (Random Forest) & 78.44\% & 76.25\% & 2.19\% & \textbf{76.19\%} & 23.53\% & 35.96\% & 0.7681 & Feature weights (Order-Blind) \\
+\textbf{Model 2:} N-Gram ML (Gradient Boosting) & 82.08\% & 76.25\% & 5.83\% & 66.67\% & 32.35\% & 43.56\% & \textbf{0.7704} & Sub-sequence weights (Opaque) \\
+\textbf{Model 3:} Sequential Mining (PrefixSpan) & 74.17\% & 69.58\% & 4.58\% & 46.75\% & \textbf{52.94\%} & \textbf{49.66\%} & 0.6701 & \textbf{100\% White-Box Lift Rules + EPH} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]
+\caption{Ranked Critical Risk Sequences Mined via PrefixSpan (Ranked by Lift and Support, Baseline $= 28.42\%$)}
+\label{tab:rules}
+\centering
+\begin{tabularx}{\textwidth}{cllcccc}
+\toprule
+\textbf{Rank} & \textbf{Handling Sequence Pathway ($\mathcal{P}$)} & \textbf{Earliest Predictive Handoff (EPH)} & \textbf{Length} & \textbf{Support} & \textbf{Confidence} & \textbf{Lift Multiplier} \\
+\midrule
+\#1 & $\text{Solar\_Transit} \to \text{High\_Heat} \to \text{Pollen\_Passed} \to \text{Bulk\_Export}$ & \textbf{Solar\_Exposed\_Transit} & 4 & 1.25\% (15) & \textbf{100.00\%} & \textbf{3.52$\times$} \\
+\#2 & $\text{Solar\_Transit} \to \text{High\_Heat} \to \text{Cold\_Storage} \to \text{Bulk\_Export}$ & \textbf{Solar\_Exposed\_Transit} & 4 & 1.35\% (16) & 92.86\% & \textbf{3.27$\times$} \\
+\#3 & $\text{Coop\_Collection} \to \text{Solar\_Transit} \to \text{High\_Heat} \to \text{Bulk\_Export}$ & \textbf{Cooperative\_Collection} & 4 & 1.15\% (14) & 91.67\% & \textbf{3.22$\times$} \\
+\#4 & $\text{Modern\_Harvest} \to \text{Cold\_Transit} \to \text{Ambient\_Warehouse} \to \text{Testing\_Bypassed}$ & \textbf{Apiary\_Harvest\_Modern} & 4 & 1.15\% (14) & 84.62\% & \textbf{2.98$\times$} \\
+\#5 & $\text{High\_Heat} \to \text{Ambient\_Warehouse} \to \text{Pollen\_Passed} \to \text{Bulk\_Export}$ & \textbf{High\_Heat\_Liquefaction} & 4 & 1.04\% (12) & 83.33\% & \textbf{2.93$\times$} \\
+\#6 & $\text{Coop\_Collection} \to \text{Solar\_Transit} \to \text{High\_Heat} \to \text{Galvanized\_Drum} \to \text{Bottling}$ & \textbf{Cooperative\_Collection} & 5 & 1.04\% (12) & 83.33\% & \textbf{2.93$\times$} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
 \section{Results \& Analysis}
 
 \subsection{Unconditional Per-Stage Failure Baselines}
@@ -213,21 +247,6 @@ The empirical findings corroborate biochemical degradation mechanisms: $\text{Hi
 \subsection{Model Benchmark and the Accuracy Paradox}
 Table~\ref{tab:benchmarks} summarizes performance across the 240 unseen test batches (172 compliant, 68 failed).
 
-\begin{table*}[htbp]
-\caption{Comparative Model Generalization Benchmark on Unseen Test Batches ($N_{\text{test}} = 240$)}
-\label{tab:benchmarks}
-\centering
-\begin{tabular}{lcccccccp{3.8cm}}
-\toprule
-\textbf{Model Architecture} & \textbf{Train Acc} & \textbf{Test Acc} & \textbf{Gap (\%)} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{ROC-AUC} & \textbf{Explainability / Attribution} \\
-\midrule
-\textbf{Model 1:} Bag-of-Stages (Random Forest) & 78.44\% & 76.25\% & 2.19\% & \textbf{76.19\%} & 23.53\% & 35.96\% & 0.7681 & Feature weights (Order-Blind) \\
-\textbf{Model 2:} N-Gram ML (Gradient Boosting) & 82.08\% & 76.25\% & 5.83\% & 66.67\% & 32.35\% & 43.56\% & \textbf{0.7704} & Sub-sequence weights (Opaque) \\
-\textbf{Model 3:} Sequential Mining (PrefixSpan) & 74.17\% & 69.58\% & 4.58\% & 46.75\% & \textbf{52.94\%} & \textbf{49.66\%} & 0.6701 & \textbf{100\% White-Box Lift Rules + EPH} \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
 \begin{figure}[htbp]
 \centering
 \begin{tabular}{ccc}
@@ -261,29 +280,9 @@ The empirical evaluation elucidates the critical ``Accuracy Paradox'' in agro-fo
 \end{itemize}
 
 \subsection{Mined Critical Risk Sequences and Lift Analysis}
-Table~\ref{tab:rules} presents the top multi-stage risk sequences mined by the discovery engine.
-
-\begin{table*}[htbp]
-\caption{Ranked Critical Risk Sequences Mined via PrefixSpan (Ranked by Lift and Support, Baseline $= 28.42\%$)}
-\label{tab:rules}
-\centering
-\begin{tabularx}{\textwidth}{cllcccc}
-\toprule
-\textbf{Rank} & \textbf{Handling Sequence Pathway ($\mathcal{P}$)} & \textbf{Earliest Predictive Handoff (EPH)} & \textbf{Length} & \textbf{Support} & \textbf{Confidence} & \textbf{Lift Multiplier} \\
-\midrule
-\#1 & $\text{Solar\_Transit} \to \text{High\_Heat} \to \text{Pollen\_Passed} \to \text{Bulk\_Export}$ & \textbf{Solar\_Exposed\_Transit} & 4 & 1.25\% (15) & \textbf{100.00\%} & \textbf{3.52$\times$} \\
-\#2 & $\text{Solar\_Transit} \to \text{High\_Heat} \to \text{Cold\_Storage} \to \text{Bulk\_Export}$ & \textbf{Solar\_Exposed\_Transit} & 4 & 1.35\% (16) & 92.86\% & \textbf{3.27$\times$} \\
-\#3 & $\text{Coop\_Collection} \to \text{Solar\_Transit} \to \text{High\_Heat} \to \text{Bulk\_Export}$ & \textbf{Cooperative\_Collection} & 4 & 1.15\% (14) & 91.67\% & \textbf{3.22$\times$} \\
-\#4 & $\text{Modern\_Harvest} \to \text{Cold\_Transit} \to \text{Ambient\_Warehouse} \to \text{Testing\_Bypassed}$ & \textbf{Apiary\_Harvest\_Modern} & 4 & 1.15\% (14) & 84.62\% & \textbf{2.98$\times$} \\
-\#5 & $\text{High\_Heat} \to \text{Ambient\_Warehouse} \to \text{Pollen\_Passed} \to \text{Bulk\_Export}$ & \textbf{High\_Heat\_Liquefaction} & 4 & 1.04\% (12) & 83.33\% & \textbf{2.93$\times$} \\
-\#6 & $\text{Coop\_Collection} \to \text{Solar\_Transit} \to \text{High\_Heat} \to \text{Galvanized\_Drum} \to \text{Bottling}$ & \textbf{Cooperative\_Collection} & 5 & 1.04\% (12) & 83.33\% & \textbf{2.93$\times$} \\
-\bottomrule
-\end{tabularx}
-\end{table*}
-
-The sequence mining results yield vital biochemical and logistical revelations:
+Table~\ref{tab:rules} presents the top multi-stage risk sequences mined by the discovery engine. The sequence mining results yield vital biochemical and logistical revelations:
 \begin{enumerate}
-    \item \textbf{The Compound Thermal Cascade:} Sequence \#1 achieves a **100.00\% failure confidence** with a **3.52$\times$ Lift multiplier**. While $\text{Solar\_Exposed\_Transit}$ alone exhibits a baseline failure rate of 33.07\%, its combination with downstream $\text{High\_Heat\_Liquefaction}$ results in deterministic quality failure.
+    \item \textbf{The Compound Thermal Cascade:} Sequence \#1 achieves a \textbf{100.00\% failure confidence} with a \textbf{3.52$\times$ Lift multiplier}. While $\text{Solar\_Exposed\_Transit}$ alone exhibits a baseline failure rate of 33.07\%, its combination with downstream $\text{High\_Heat\_Liquefaction}$ results in deterministic quality failure.
     \item \textbf{Irreversibility of Upstream Degradation:} In Sequence \#2 (Lift: 3.27$\times$, Confidence: 92.86\%), the honey is routed into $\text{Cold\_Storage\_Holding}$ prior to export drumming. However, cold storage cannot reconstitute denatured enzymes or reverse accumulated HMF.
     \item \textbf{Root-Cause Attribution via EPH:} Across the top three critical sequences, $\text{Solar\_Exposed\_Transit}$ is programmatically isolated as the Earliest Predictive Handoff. Rather than penalizing the terminal packaging facility or the initial beekeeper, the framework isolates intermediate logistics contractors as the responsible parties.
 \end{enumerate}
